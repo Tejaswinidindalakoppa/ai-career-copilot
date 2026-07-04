@@ -1,224 +1,205 @@
 # AI Career Copilot — Placement Readiness Platform
 
-AI Career Copilot is a full-stack, offline-ready career guidance and placement readiness platform designed for students. By uploading a PDF resume and selecting a target career path, students receive an instantly calculated Placement Readiness Score, a detailed skills gap report, a chronological roadmap of learning milestones with suggested resource types, and a tailored checklist of target companies and interview topics. Built with a rule-based matching engine, the platform requires no external AI APIs, making it completely private, offline-accessible, and highly cost-effective.
+AI Career Copilot is a full-stack career guidance platform for students. Upload a resume, pick a target role, and instantly get a placement readiness score, a skill gap report, a personalized learning roadmap, and a curated list of target companies and interview topics.
+
+The core matching engine is rule-based (not a paid AI API), so the whole platform runs locally with zero API keys and zero recurring cost.
 
 ---
 
 ## Problem Statement
 
-Transitioning from academic course work to industrial software roles is a major challenge for university students. Job descriptions are often filled with industry jargon, and students struggle to identify which skills they lack or how to structure their preparation. Furthermore, automated resume scanning tools (ATS) frequently reject qualified candidates simply due to keyword omissions. AI Career Copilot resolves these issues by acting as a localized mentor: it parses resumes to identify qualification gaps, provides category-wise readiness scorecards, and maps out a prioritized timeline checklist to help students build the exact skills required for placement success.
+Moving from academic coursework to industry roles is hard for students. Job descriptions are full of jargon, students don't know which skills they're missing, and automated resume screeners (ATS) often reject qualified candidates over missing keywords. AI Career Copilot acts as a local, private mentor: it parses a resume, scores it against a target role, and produces a prioritized roadmap to close the gap.
 
 ---
 
 ## Tech Stack
 
-| Component | Technology | Description |
-| :--- | :--- | :--- |
-| **Frontend** | React.js (Vite) | High-performance user interface builder |
-| **Styling** | Tailwind CSS | Sleek, modern utility-first CSS styling |
-| **Routing** | React Router (v6) | Declarative client-side routing |
-| **HTTP Client** | Axios | Backend REST API integration |
-| **Data Visuals**| Recharts | Premium animated score breakdowns |
-| **Backend** | Spring Boot (3.2.x) | Core enterprise service container (Java 17) |
-| **Security** | Spring Security + JWT | Stateless session authorization filter |
-| **PDF Parsing** | Apache PDFBox | Server-side text extraction from uploaded resumes |
-| **Database** | MySQL (8.0+) | Persistent relational storage |
+| Component | Technology | Purpose |
+|---|---|---|
+| Frontend | React.js (Vite) | UI |
+| Styling | Tailwind CSS | Utility-first styling |
+| Routing | React Router v6 | Client-side routing |
+| HTTP Client | Axios | Talks to the backend API |
+| Charts | Recharts | Score visualizations |
+| Backend | Spring Boot 3.2 (Java 17) | REST API server |
+| Security | Spring Security + JWT | Stateless authentication |
+| PDF Parsing | Apache PDFBox | Extracts text from uploaded resumes |
+| Database | H2 (in-memory, default) / MySQL (optional, for persistence) | Data storage |
 
 ---
 
 ## Folder Structure
 
-```text
+```
 ai-career-copilot/
-├── backend/                  (Spring Boot Maven Backend)
+├── backend/                          Spring Boot (Maven)
+│   ├── src/main/java/com/careercopilot/
+│   │   ├── controller/                REST endpoints
+│   │   ├── dto/                       Data transfer objects
+│   │   ├── entity/                    JPA entities (map to DB tables)
+│   │   ├── exception/                 Global exception handling
+│   │   ├── repository/                Spring Data JPA repositories
+│   │   ├── security/                  JWT filters & config
+│   │   └── service/                   Business logic (scoring, matching)
+│   ├── src/main/resources/
+│   │   ├── application.properties     DB connection & JWT config
+│   │   └── schema.sql                 H2 auto-run schema + seed data
+│   ├── src/test/                      JUnit tests
+│   └── pom.xml
+├── frontend/                          React (Vite)
 │   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/careercopilot/
-│   │   │   │   ├── controller/     (REST Endpoints)
-│   │   │   │   ├── dto/            (Data Transfer Objects)
-│   │   │   │   ├── entity/         (JPA Databases Entities)
-│   │   │   │   ├── exception/      (Global Exception Advisers)
-│   │   │   │   ├── repository/     (Data JPA Repositories)
-│   │   │   │   ├── security/       (JWT Filters & Configs)
-│   │   │   │   └── service/        (Business Scoring Services)
-│   │   │   └── resources/
-│   │   │       └── application.properties (Database & Secret Configs)
-│   │   └── test/                   (JUnit Unit Tests)
-│   └── pom.xml                     (Maven Project Manifest)
-├── frontend/                 (React.js Vite Frontend)
-│   ├── src/
-│   │   ├── pages/                  (Dashboard, Upload, Report Pages)
-│   │   ├── App.jsx                 (Routes & Layouts Shell)
-│   │   ├── api.js                  (Axios JWT Client helper)
-│   │   ├── index.css               (CSS & Tailwind Directives)
-│   │   └── main.jsx                (React Mounter)
-│   ├── tailwind.config.js          (Styling configuration rules)
-│   ├── postcss.config.js           (CSS compilation settings)
-│   ├── .env.example                (Environment template)
-│   └── package.json                (NPM Manifest)
+│   │   ├── pages/                     One file per screen
+│   │   ├── App.jsx                    Routes & layout
+│   │   ├── api.js                     Axios client (attaches JWT)
+│   │   └── main.jsx                   React entry point
+│   ├── .env.example
+│   └── package.json
 ├── database/
-│   └── schema.sql                  (MySQL Schema & Seed Script)
-├── README.md                 (Project Documentation)
-└── .gitignore                (Version control exclusions)
+│   └── schema.sql                     MySQL version (for production use)
+├── README.md
+└── .gitignore
 ```
 
 ---
 
 ## Prerequisites
 
-To run this project locally, ensure you have the following installed:
-- **Java JDK 17** (or higher)
-- **Node.js (v18.x or v20.x)** (with npm)
-- **MySQL Server (v8.x)** (running locally on port 3306)
+- Java JDK 17 or higher
+- Node.js v18 or v20 (with npm)
+- **MySQL is only needed if you want persistent storage.** The default setup uses H2, an in-memory database that requires no installation — data resets each time the backend restarts.
 
 ---
 
-## Step-by-Step Setup Instructions
+## Running the Project (Default: H2, no database install needed)
 
-### 1. Database Configuration
-1. Open your MySQL client (Command Line, Workbench, or DBeaver).
-2. Execute the schema script located at `database/schema.sql`. This will:
-   - Create the `career_copilot` database.
-   - Set up all required tables.
-   - Seed the target roles and skills dictionary with realistic weights.
+**1. Start the backend**
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+This auto-creates the schema and seeds role/skill data on startup. Runs on `http://localhost:8080`.
+
+> Note: this project ships with a portable Maven under `apache-maven-3.8.8/` at the project root. If you don't have Maven installed globally, run `..\apache-maven-3.8.8\bin\mvn.cmd spring-boot:run` (Windows) instead.
+
+**2. Start the frontend**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` (or whatever port Vite reports — it auto-increments if 5173 is busy).
+
+**3. Try it out**
+
+Register an account, upload a PDF resume, pick a target role, and check the skill gap report and readiness score.
+
+> **Data does not persist across backend restarts** in this default setup. Every restart wipes registered users and uploaded resumes, and re-seeds the roles/skills dictionary fresh. This is expected — see "Switching to MySQL" below if you need persistence.
+
+---
+
+## Switching to MySQL (Optional — for persistent storage)
+
+1. Make sure MySQL 8.x is installed and running locally on port 3306.
+2. Run the seed script:
    ```bash
    mysql -u root -p < database/schema.sql
    ```
-
-### 2. Backend Server Setup
-1. Open a terminal and navigate to the `backend` directory:
-   ```bash
-   cd backend
-   ```
-2. Check `src/main/resources/application.properties` and verify the MySQL connection settings (`spring.datasource.username` and `spring.datasource.password`).
-3. Compile the code and run the Spring Boot server:
-   ```bash
-   mvn spring-boot:run
-   ```
-   The backend will start and listen for requests on `http://localhost:8080`.
-
-### 3. Frontend Web Setup
-1. Open a new terminal window and navigate to the `frontend` directory:
-   ```bash
-   cd frontend
-   ```
-2. Copy the environment variables template and verify the base URL configuration:
-   ```bash
-   copy .env.example .env
-   ```
-3. Install the node modules:
-   ```bash
-   npm install
-   ```
-4. Start the Vite hot-reloading development server:
-   ```bash
-   npm run dev
-   ```
-   The application will boot and open on `http://localhost:5173`. Open this URL in your web browser.
+3. In `backend/src/main/resources/application.properties`, replace the H2 config with your MySQL connection details (`spring.datasource.url`, `username`, `password`).
+4. Restart the backend. Data will now persist across restarts.
 
 ---
 
-## Environment Variable / Config Explanation
+## Environment Variables & Config
 
-### Frontend Config (`frontend/.env`)
-- `VITE_API_BASE_URL`: The URL where the frontend contacts the backend API. Set to `http://localhost:8080/api` by default.
+**Frontend** (`frontend/.env`)
+- `VITE_API_BASE_URL` — backend API base URL, defaults to `http://localhost:8080/api`
 
-### Backend Config (`backend/src/main/resources/application.properties`)
-- `spring.datasource.url`: The JDBC connection string for MySQL.
-- `spring.datasource.username` / `password`: MySQL server credentials.
-- `jwt.secret`: A 256-bit signing key used by the application to generate and verify JWTs.
-- `jwt.expiration`: Expiration time for tokens in milliseconds (default is 24 hours).
-- `spring.servlet.multipart.max-file-size`: Maximum file upload threshold (10MB).
-
----
-
-## API Endpoint Reference
-
-| Method | Path | Description | Authentication Required |
-| :--- | :--- | :--- | :--- |
-| **POST** | `/api/auth/register` | Create a new student account | No |
-| **POST** | `/api/auth/login` | Authenticate credentials & return JWT | No |
-| **POST** | `/api/resume/upload` | Upload PDF, parse text, and store raw text | Yes |
-| **GET** | `/api/resume/{id}` | Retrieve individual resume record | Yes |
-| **GET** | `/api/resume/latest` | Retrieve the latest resume for active user | Yes |
-| **POST** | `/api/analysis/extract-skills` | Match resume text against role skills dictionary | Yes |
-| **POST** | `/api/analysis/gap-report` | Calculate matched vs missing skills details | Yes |
-| **POST** | `/api/readiness/calculate` | Compute and persist score breakdowns | Yes |
-| **GET** | `/api/readiness/{userId}/history` | Retrieve historical readiness logs | Yes |
-| **POST** | `/api/roadmap/generate` | Generate milestone roadmaps based on gaps | Yes |
-| **GET** | `/api/roadmap/{userId}` | Retrieve active roadmap details | Yes |
-| **GET** | `/api/recommendations/companies` | Fetch target companies matching tier rules | Yes |
-| **GET** | `/api/recommendations/interview-prep` | Fetch interview checklist topics | Yes |
+**Backend** (`backend/src/main/resources/application.properties`)
+- `spring.datasource.url` / `username` / `password` — database connection
+- `jwt.secret` — signing key for authentication tokens
+- `jwt.expiration` — token lifetime in milliseconds (default 24 hours)
+- `spring.servlet.multipart.max-file-size` — max resume upload size (10MB)
 
 ---
 
-## Placement Readiness Score Calculation
+## API Reference
 
-The Placement Readiness Score is computed out of 100 points, using the following weighted components:
-
-$$\text{Overall Score} = (\text{Resume Quality} \times 0.25) + (\text{Skills Match} \times 0.30) + (\text{Projects Quality} \times 0.20) + (\text{Interview Prep} \times 0.15) + (\text{Learning Consistency} \times 0.10)$$
-
-### 1. Resume Quality (25% Weight)
-Determined by text analysis scanners. Scans for core resume sections (Education, Experience, Projects, Skills) and checks formatting thresholds.
-
-### 2. Skills Match (30% Weight)
-A weighted percentage derived by intersecting the student's extracted skills with the requirements configured for the target role:
-
-$$\text{Skills Match Score} = \frac{\sum \text{Weights of Matched Skills}}{\sum \text{Weights of All Required Role Skills}} \times 100$$
-
-### 3. Projects Quality (20% Weight)
-Looks for evidence of project creation, deployment links (e.g. GitHub/GitLab), and evaluates project description impact using action verb frequency.
-
-### 4. Interview Preparation (15% Weight)
-Derived by checking for keywords related to competitive programming (LeetCode, HackerRank), knowledge of data structures & algorithms (DSA), and overall skill coverage.
-
-### 5. Learning Consistency (10% Weight)
-Scans for continuing education terms such as courses, certifications (Coursera, Udemy), Bootcamps, and training programs.
+| Method | Path | Description | Auth Required |
+|---|---|---|---|
+| POST | `/api/auth/register` | Create a student account | No |
+| POST | `/api/auth/login` | Authenticate, returns JWT | No |
+| POST | `/api/resume/upload` | Upload & parse a PDF resume | Yes |
+| GET | `/api/resume/{id}` | Fetch a specific resume | Yes |
+| GET | `/api/resume/latest` | Fetch the current user's latest resume | Yes |
+| POST | `/api/analysis/extract-skills` | Extract skills from resume text | Yes |
+| POST | `/api/analysis/gap-report` | Compare skills against target role | Yes |
+| POST | `/api/readiness/calculate` | Compute & save readiness score | Yes |
+| GET | `/api/readiness/{userId}/history` | Score history for a user | Yes |
+| POST | `/api/roadmap/generate` | Generate a learning roadmap | Yes |
+| GET | `/api/roadmap/{userId}` | Fetch current roadmap | Yes |
+| GET | `/api/recommendations/companies` | Target companies by role | Yes |
+| GET | `/api/recommendations/interview-prep` | Interview prep checklist | Yes |
 
 ---
 
-## Screenshots
+## How the Placement Readiness Score Works
 
-Below are mockup placeholders representing the finished interface flows:
+Five weighted components, combined into a score out of 100:
 
-### 1. Hero Landing Page
-![screenshot](./screenshots/landing.png)
+```
+Overall Score = (Resume Quality × 0.25)
+              + (Skills Match × 0.30)
+              + (Projects Quality × 0.20)
+              + (Interview Prep × 0.15)
+              + (Learning Consistency × 0.10)
+```
 
-### 2. Student Dashboard & Circular Progress
-![screenshot](./screenshots/dashboard.png)
+| Component | Weight | What it checks |
+|---|---|---|
+| Resume Quality | 25% | Presence of standard sections (Education, Experience, Projects, Skills); penalizes very short resumes |
+| Skills Match | 30% | Weighted overlap between extracted skills and the target role's required skills — see formula below |
+| Projects Quality | 20% | Action verbs ("built," "optimized," "deployed") and GitHub/GitLab links |
+| Interview Preparation | 15% | Mentions of LeetCode, HackerRank, Data Structures, Algorithms |
+| Learning Consistency | 10% | Mentions of certifications, Coursera, Udemy, bootcamps |
 
-### 3. Skill Gap Badges & Match Percentage
-![screenshot](./screenshots/gap_report.png)
+**Skills Match formula:**
 
-### 4. Category Score Breakdown
-![screenshot](./screenshots/scorecard.png)
+```
+Skills Match % = (sum of weights of matched skills) / (sum of weights of all required skills) × 100
+```
 
-### 5. Interactive Roadmap Milestones Timeline
-![screenshot](./screenshots/roadmap.png)
-
----
-
-## Future Enhancements
-- **AI Mock Interview Assistant:** Interactive text/audio interface simulating role technical rounds.
-- **Voice-Based Interview Evaluation:** Real-time analysis of student voice pitch and response clarity.
-- **LinkedIn Profile Optimizer:** Scans public profiles and suggests structural improvements.
-- **Cover Letter Generator:** Context-aware, role-customized letter builder based on resume history.
-- **Daily Coding Challenge Generator:** Micro-coding challenges tailored to the student's missing skills.
-- **Placement Prediction Model:** Machine learning predictor matching student profiles against historic hiring trends.
-- **AI Career Mentor Chatbot:** Conversational virtual mentor addressing career doubts.
-- **Recruiter Dashboard:** Allows company scouts to filter students based on readiness indexes.
-- **Learning Platform Integration:** Connects milestone timelines directly to specific courses on Udemy/Coursera.
-- **Personalized Weekly Coaching:** Automates emails recommending weekly focus areas.
+Skills are matched using case-insensitive, word-boundary regex (so "Java" won't accidentally match inside "JavaScript"), with special handling for symbols like `C++` and `C#`.
 
 ---
 
 ## Known Limitations
-- **Rule-based Keyword Matching:** Uses case-insensitive word checks which may omit synonyms (can be resolved in future versions using semantic LLM embeddings).
-- **Static Recommendations:** Target companies and prep check lists are curated per role and do not dynamically scale based on local region.
-- **Parsed Text Constraints:** Relies on clear PDF text structures (scanned image PDFs will not extract raw characters correctly).
+
+- **Keyword matching, not semantic understanding.** A synonym (e.g., "ReactJS" vs "React.js") may be missed. A future version could use embeddings/LLM-based matching instead.
+- **Recommendations are static**, curated per role — not personalized or region-aware yet.
+- **Scanned/image-based PDFs won't parse.** Text extraction requires a real text layer in the PDF.
+- **Default setup doesn't persist data** across backend restarts (see MySQL section above to fix this).
+
+---
+
+## Future Enhancements
+
+- AI Mock Interview Assistant
+- Voice-Based Interview Evaluation
+- LinkedIn Profile Optimizer
+- Cover Letter Generator
+- Daily Coding Challenge Generator
+- Placement Prediction Model
+- AI Career Mentor Chatbot
+- Recruiter Dashboard
+- Learning Platform Integration (Udemy/Coursera)
+- Personalized Weekly Coaching
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT License.
